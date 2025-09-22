@@ -67,10 +67,26 @@ app.get('/v1/capital/:sigla', (request, response) => {
     response.json(capital)
 })
 
-app.get('/v1/estados/regiao', (request, response) => {
-    let regiao = request.query.reg
+app.get('/v1/estados/:regiao', (request, response) => {
+    let regiao = request.params.regiao
     let estadosRegiao = funcoes.getEstadosByRegiao(regiao)
 
     response.status(estadosRegiao.status_code)
     response.json(estadosRegiao)
+})
+
+app.get('/v1/capitais', (request, response) => {
+    let capitais = funcoes.getVerifyCapitalDoPais()
+
+    response.status(capitais.status_code)
+    response.json(capitais)
+})
+
+app.get('/v1/cidades/:sigla', (request, response) => {
+    let sigla = request.params.sigla
+    sigla = sigla.toUpperCase()
+    let cidades = funcoes.getCidadesBySigla(sigla)
+
+    response.status(cidades.status_code)
+    response.json(cidades)
 })

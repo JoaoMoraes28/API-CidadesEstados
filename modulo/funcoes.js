@@ -16,10 +16,11 @@ const MESSAGE_ERROR = {
     development: "Gustavo Mathias Flor Dorotério"
 }
 
-let MESSAGE_SUCESS = {
+const MESSAGE_SUCESS = {
     status: true,
     status_code: 200,
     development: "João Victor Santos de Moraes",
+    versão: "1.0"
 }
 
 //Retorna todos os estados
@@ -54,16 +55,28 @@ const getAllEstados = () => {
 
 //Retorna um estado pesquisando pela sigla
 const getEstadoBySigla = (sigla) => {
-    let message = MESSAGE_SUCESS
+    //Mensagem padão de sucesso puxando os atributos da CONST MESSAGE_SUCESS
+    let message = {}
 
+    message.status = MESSAGE_SUCESS.status
+    message.status_code = MESSAGE_SUCESS.status_code
+    message.development = MESSAGE_SUCESS.development
+
+    //Find para encontrar em específico o estado pela sigla digitada
     let estado = dados.listaDeEstados.estados.find(item => item.sigla == sigla)
 
     if (estado == undefined) {
         return MESSAGE_ERROR
 
     } else {
-        delete estado.cidades
-        message.estado = estado
+        //Array que armazenará os dados necessários 
+        let dadosEstado = {
+            uf: estado.sigla,
+            descricao: estado.nome,
+            capital: estado.capital,
+            regiao: estado.regiao
+        }
+        message.estado = dadosEstado
         return message
     }
 
@@ -71,7 +84,11 @@ const getEstadoBySigla = (sigla) => {
 
 //Retorna a capital referente a um estado pesquisando pela sigla
 const getCapitalBySigla = (sigla) => {
-    let message = MESSAGE_SUCESS
+    let message = {}
+
+    message.status = MESSAGE_SUCESS.status
+    message.status_code = MESSAGE_SUCESS.status_code
+    message.development = MESSAGE_SUCESS.development
 
     let capital = dados.listaDeEstados.estados.find(item => item.sigla == sigla)
 
@@ -79,8 +96,12 @@ const getCapitalBySigla = (sigla) => {
         return MESSAGE_ERROR
 
     } else {
-        delete capital.regiao && delete capital.cidades
-        message.capital = capital
+        let dadosCapital = {
+            uf: capital.sigla,
+            descricao: capital.nome,
+            capital: capital.capital
+        }
+        message.capital = dadosCapital
         return message
 
     }
@@ -88,22 +109,30 @@ const getCapitalBySigla = (sigla) => {
 }
 
 //Retorna uma lista de estados pesquisando pela região
-const getEstadosByRegiao = (regiao) => {
-    let message = MESSAGE_SUCESS
+const getEstadosByRegiao = (regiaoParams) => {
+    let message = {}
 
-    let estadosRegiao = []
+    message.status = MESSAGE_SUCESS.status
+    message.status_code = MESSAGE_SUCESS.status_code
+    message.development = MESSAGE_SUCESS.development
 
+    let estadosRegiao = {
+        regiao: regiaoParams,
+        estados: []
+    }
+
+    //ForEach para varrer todo o array obtendo os atributos de TODOS os estados de determinada região
     dados.listaDeEstados.estados.forEach((item) => {
-        if (item.regiao == regiao) {
-            delete item.cidades
-            delete item.capital_pais
-            delete item.regiao
-            delete item.capital
-            estadosRegiao.push(item)
+        if (item.regiao == regiaoParams) {
+            let dadosRegiao = {
+                uf: item.sigla,
+                descricao: item.nome
+            }
+            estadosRegiao.estados.push(dadosRegiao)
         }
     })
 
-    if (estadosRegiao.length <= 0) {
+    if (estadosRegiao.estados.length <= 0) {
         return MESSAGE_ERROR
 
     } else {
@@ -115,11 +144,71 @@ const getEstadosByRegiao = (regiao) => {
 
 //Retorna uma lista de estados referente as capitais do país
 const getVerifyCapitalDoPais = () => {
+    let message = {}
+
+    message.status = MESSAGE_SUCESS.status
+    message.status_code = MESSAGE_SUCESS.status_code
+    message.development = MESSAGE_SUCESS.development
+
+    let capitais = []
+
+    dados.listaDeEstados.estados.forEach((item) => {
+        if (item.capital_pais != undefined) {
+            let capital = {
+                capital_atual: item.capital_pais.capital,
+                uf: item.sigla,
+                descricao: item.nome,
+                capital: item.capital,
+                regiao: item.regiao,
+                capital_pais_ano_inicio: item.capital_pais.ano_inicio,
+                capital_pais_ano_termino: item.capital_pais.ano_fim
+            }
+            capitais.push(capital)
+        }
+    })
+
+    if (capitais <= 0) {
+        return MESSAGE_ERROR
+
+    } else {
+        message.capitais = capitais
+        return message
+    }
 
 }
 
 //Retorna uma lista de cidades pesquisando pela sigla do estado
 const getCidadesBySigla = (sigla) => {
+    let message = {}
+
+    message.status = MESSAGE_SUCESS.status
+    message.status_code = MESSAGE_SUCESS.status_code
+    message.development = MESSAGE_SUCESS.development
+
+    let estado = dados.listaDeEstados.estados.find(item => item.sigla == sigla)
+
+    if (estado != undefined) {
+        let dados_cidades = {
+            uf: estado.sigla,
+            descricao: estado.nome,
+            quantidade_cidades: estado.cidades.length,
+        }
+
+        let nomeCidades = []
+
+        for (let i = 0; i < estado.cidades.length; i++) {
+            nomeCidades.push(estado.cidades[i]["nome"])
+
+        }
+        dados_cidades.cidades = nomeCidades
+
+        message.cidades_do_estado = dados_cidades
+        return message
+
+    } else {
+        return MESSAGE_ERROR
+
+    }
 
 }
 
@@ -127,5 +216,7 @@ module.exports = {
     getAllEstados,
     getEstadoBySigla,
     getCapitalBySigla,
-    getEstadosByRegiao
+    getEstadosByRegiao,
+    getVerifyCapitalDoPais,
+    getCidadesBySigla
 }
